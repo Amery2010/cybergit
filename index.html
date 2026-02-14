@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" class="dark">
   <head>
     <meta charset="utf-8" />
@@ -12,42 +11,62 @@
         theme: {
           extend: {
             colors: {
-              "primary": "#00FF41",
+              primary: "#00FF41",
               "primary-dim": "#008F11",
-              "background-dark": "#000000", 
+              "background-dark": "#000000",
               "surface-dark": "#0D0F0D",
               "surface-light": "#1A1D1A",
             },
             fontFamily: {
-              "mono": ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"],
+              mono: [
+                "ui-monospace",
+                "SFMono-Regular",
+                "Menlo",
+                "Monaco",
+                "Consolas",
+                "Liberation Mono",
+                "Courier New",
+                "monospace",
+              ],
             },
             backgroundImage: {
-              'grid-pattern': "linear-gradient(to right, #00FF411a 1px, transparent 1px), linear-gradient(to bottom, #00FF411a 1px, transparent 1px)",
+              "grid-pattern":
+                "linear-gradient(to right, #00FF411a 1px, transparent 1px), linear-gradient(to bottom, #00FF411a 1px, transparent 1px)",
             },
             boxShadow: {
-              'neon': '0 0 5px rgba(0, 255, 65, 0.4), 0 0 10px rgba(0, 255, 65, 0.2)',
-              'neon-strong': '0 0 10px rgba(0, 255, 65, 0.6), 0 0 20px rgba(0, 255, 65, 0.4)',
+              neon: "0 0 5px rgba(0, 255, 65, 0.4), 0 0 10px rgba(0, 255, 65, 0.2)",
+              "neon-strong":
+                "0 0 10px rgba(0, 255, 65, 0.6), 0 0 20px rgba(0, 255, 65, 0.4)",
             },
             animation: {
-              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-              'text-flicker': 'text-flicker 4s infinite',
-              'cyber-open': 'cyber-open 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards',
+              "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+              "text-flicker": "text-flicker 4s infinite",
+              "cyber-open":
+                "cyber-open 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards",
             },
             keyframes: {
-              'text-flicker': {
-                '0%, 100%': { opacity: '0.97' },
-                '5%': { opacity: '0.9' },
-                '10%': { opacity: '0.97' },
+              "text-flicker": {
+                "0%, 100%": { opacity: "0.97" },
+                "5%": { opacity: "0.9" },
+                "10%": { opacity: "0.97" },
               },
-              'cyber-open': {
-                '0%': { opacity: '0', transform: 'scaleY(0) scaleX(0.95)', filter: 'blur(10px)' },
-                '60%': { opacity: '1', transform: 'scaleY(1.05) scaleX(1)', filter: 'blur(0px)' },
-                '100%': { opacity: '1', transform: 'scaleY(1) scaleX(1)' },
-              }
-            }
+              "cyber-open": {
+                "0%": {
+                  opacity: "0",
+                  transform: "scaleY(0) scaleX(0.95)",
+                  filter: "blur(10px)",
+                },
+                "60%": {
+                  opacity: "1",
+                  transform: "scaleY(1.05) scaleX(1)",
+                  filter: "blur(0px)",
+                },
+                "100%": { opacity: "1", transform: "scaleY(1) scaleX(1)" },
+              },
+            },
           },
         },
-      }
+      };
     </script>
     <style>
       ::-webkit-scrollbar {
@@ -55,22 +74,22 @@
         height: 6px;
       }
       ::-webkit-scrollbar-track {
-        background: #000000; 
+        background: #000000;
       }
       ::-webkit-scrollbar-thumb {
-        background: #008F11; 
+        background: #008f11;
         border-radius: 2px;
       }
       ::-webkit-scrollbar-thumb:hover {
-        background: #00FF41; 
+        background: #00ff41;
       }
       .scanlines {
         background: linear-gradient(
           to bottom,
-          rgba(255,255,255,0),
-          rgba(255,255,255,0) 50%,
-          rgba(0,0,0,0.2) 50%,
-          rgba(0,0,0,0.2)
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0) 50%,
+          rgba(0, 0, 0, 0.2) 50%,
+          rgba(0, 0, 0, 0.2)
         );
         background-size: 100% 4px;
         position: fixed;
@@ -88,20 +107,22 @@
         background-color: #000;
       }
     </style>
-  <script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3",
-    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
-    "html-to-image": "https://esm.sh/html-to-image@^1.11.11",
-    "lucide-react": "https://esm.sh/lucide-react@^0.554.0"
-  }
-}
-</script>
-</head>
-  <body class="min-h-screen text-gray-300 font-mono selection:bg-primary selection:text-black overflow-x-hidden">
+    <script type="importmap">
+      {
+        "imports": {
+          "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.3/",
+          "react/": "https://aistudiocdn.com/react@^19.2.3/",
+          "react": "https://aistudiocdn.com/react@^19.2.3",
+          "@google/genai": "https://aistudiocdn.com/@google/genai@^1.34.0",
+          "html-to-image": "https://aistudiocdn.com/html-to-image@^1.11.11",
+          "lucide-react": "https://aistudiocdn.com/lucide-react@^0.554.0"
+        }
+      }
+    </script>
+  </head>
+  <body
+    class="min-h-screen text-gray-300 font-mono selection:bg-primary selection:text-black overflow-x-hidden"
+  >
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

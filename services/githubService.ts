@@ -1,24 +1,41 @@
-import { UserData, ProcessedLanguage, RepositoryNode, AnalysisResult, ContributionDay, TopicStat, ContributionCalendar } from '../types';
-import { Translations } from '../translations';
+import {
+  UserData,
+  ProcessedLanguage,
+  RepositoryNode,
+  AnalysisResult,
+  ContributionDay,
+  TopicStat,
+  ContributionCalendar,
+} from "../types";
+import { Translations } from "../translations";
 
-const GITHUB_GRAPHQL_API = 'https://api.github.com/graphql';
+const GITHUB_GRAPHQL_API = "https://api.github.com/graphql";
 
-const buildRepoKey = (owner: string | undefined, name: string | undefined): string => {
-  if (!owner || !name) return '';
+const buildRepoKey = (
+  owner: string | undefined,
+  name: string | undefined,
+): string => {
+  if (!owner || !name) return "";
   return `${owner.toLowerCase()}/${name.toLowerCase()}`;
 };
 
-const filterRepositoriesByOwnershipAndCommits = (userData: UserData): UserData => {
-  const login = (userData.login || '').toLowerCase();
-  const commitRepos = userData.contributionsCollection?.commitContributionsByRepository || [];
+const filterRepositoriesByOwnershipAndCommits = (
+  userData: UserData,
+): UserData => {
+  const login = (userData.login || "").toLowerCase();
+  const commitRepos =
+    userData.contributionsCollection?.commitContributionsByRepository || [];
   const sourceRepos = userData.repositories?.nodes || [];
 
   const commitRepoKeys = new Set<string>();
   const commitRepoNames = new Set<string>();
 
-  commitRepos.forEach(repoContrib => {
+  commitRepos.forEach((repoContrib) => {
     const commits = repoContrib.contributions?.nodes || [];
-    const totalCommits = commits.reduce((sum, c) => sum + (c.commitCount || 0), 0);
+    const totalCommits = commits.reduce(
+      (sum, c) => sum + (c.commitCount || 0),
+      0,
+    );
     if (totalCommits <= 0) return;
 
     const owner = repoContrib.repository?.owner?.login;
@@ -29,13 +46,15 @@ const filterRepositoriesByOwnershipAndCommits = (userData: UserData): UserData =
     if (name) commitRepoNames.add(name.toLowerCase());
   });
 
-  const filteredNodes = sourceRepos.filter(repo => {
+  const filteredNodes = sourceRepos.filter((repo) => {
     const ownerLogin = repo.owner?.login;
-    const isOwner = (ownerLogin || '').toLowerCase() === login;
-    const isAdmin = (repo.viewerPermission || '').toUpperCase() === 'ADMIN';
+    const isOwner = (ownerLogin || "").toLowerCase() === login;
+    const isAdmin = (repo.viewerPermission || "").toUpperCase() === "ADMIN";
 
     const key = buildRepoKey(ownerLogin, repo.name);
-    const hasCommits = (key && commitRepoKeys.has(key)) || commitRepoNames.has((repo.name || '').toLowerCase());
+    const hasCommits =
+      (key && commitRepoKeys.has(key)) ||
+      commitRepoNames.has((repo.name || "").toLowerCase());
 
     return isOwner || isAdmin || hasCommits;
   });
@@ -45,17 +64,17 @@ const filterRepositoriesByOwnershipAndCommits = (userData: UserData): UserData =
     repositories: {
       ...userData.repositories,
       totalCount: filteredNodes.length,
-      nodes: filteredNodes
-    }
+      nodes: filteredNodes,
+    },
   };
 };
 
 // --- MOCK DATA FOR DEMO ---
 const generateMockCalendar = () => {
   const weeks = [];
-  const today = new Date('2025-12-31'); 
-  const startDay = new Date('2025-01-01');
-  
+  const today = new Date("2025-12-31");
+  const startDay = new Date("2025-01-01");
+
   // Adjust start to previous Sunday
   const current = new Date(startDay);
   current.setDate(current.getDate() - current.getDay());
@@ -63,24 +82,31 @@ const generateMockCalendar = () => {
   while (current <= today || weeks.length < 53) {
     const contributionDays = [];
     for (let d = 0; d < 7; d++) {
-       const loopDate = new Date(current);
-       const isWeekend = d === 0 || d === 6;
-       const base = isWeekend ? 0 : Math.random() * 10;
-       const count = Math.floor(base + (Math.random() > 0.8 ? 20 : 0));
-       
-       contributionDays.push({
-         contributionCount: count,
-         date: loopDate.toISOString().split('T')[0],
-         color: count > 10 ? '#216e39' : count > 5 ? '#30a14e' : count > 0 ? '#40c463' : '#ebedf0',
-         weekday: d
-       });
-       current.setDate(current.getDate() + 1);
+      const loopDate = new Date(current);
+      const isWeekend = d === 0 || d === 6;
+      const base = isWeekend ? 0 : Math.random() * 10;
+      const count = Math.floor(base + (Math.random() > 0.8 ? 20 : 0));
+
+      contributionDays.push({
+        contributionCount: count,
+        date: loopDate.toISOString().split("T")[0],
+        color:
+          count > 10
+            ? "#216e39"
+            : count > 5
+              ? "#30a14e"
+              : count > 0
+                ? "#40c463"
+                : "#ebedf0",
+        weekday: d,
+      });
+      current.setDate(current.getDate() + 1);
     }
     weeks.push({ contributionDays });
   }
   return {
     totalContributions: 4291,
-    weeks
+    weeks,
   };
 };
 
@@ -93,9 +119,19 @@ const MOCK_DATA: UserData = {
   followers: { totalCount: 1337 },
   organizations: {
     nodes: [
-      { name: "Tyrell Corp", login: "tyrell", avatarUrl: "https://picsum.photos/id/1/50/50", websiteUrl: "https://tyrell.com" },
-      { name: "Resistance", login: "resistance", avatarUrl: "https://picsum.photos/id/2/50/50", websiteUrl: null }
-    ]
+      {
+        name: "Tyrell Corp",
+        login: "tyrell",
+        avatarUrl: "https://picsum.photos/id/1/50/50",
+        websiteUrl: "https://tyrell.com",
+      },
+      {
+        name: "Resistance",
+        login: "resistance",
+        avatarUrl: "https://picsum.photos/id/2/50/50",
+        websiteUrl: null,
+      },
+    ],
   },
   contributionsCollection: {
     totalCommitContributions: 3100,
@@ -106,11 +142,18 @@ const MOCK_DATA: UserData = {
     contributionCalendar: generateMockCalendar(),
     commitContributionsByRepository: [
       {
-        repository: { name: "neural-net-v1", isPrivate: false, primaryLanguage: { name: "Python", color: "#3572A5" } },
+        repository: {
+          name: "neural-net-v1",
+          isPrivate: false,
+          primaryLanguage: { name: "Python", color: "#3572A5" },
+        },
         contributions: {
-          nodes: Array.from({ length: 20 }).map(() => ({ occurredAt: "2024-05-01T23:30:00Z", commitCount: 1 }))
-        }
-      }
+          nodes: Array.from({ length: 20 }).map(() => ({
+            occurredAt: "2024-05-01T23:30:00Z",
+            commitCount: 1,
+          })),
+        },
+      },
     ],
     pullRequestContributions: {
       nodes: [
@@ -129,9 +172,9 @@ const MOCK_DATA: UserData = {
               stargazerCount: 25000,
               primaryLanguage: { name: "JavaScript", color: "#f1e05a" },
               owner: { login: "facebook", avatarUrl: "" },
-              languages: { nodes: [{ name: "JavaScript", color: "#f1e05a" }] }
-            }
-          }
+              languages: { nodes: [{ name: "JavaScript", color: "#f1e05a" }] },
+            },
+          },
         })),
         ...Array.from({ length: 10 }).map(() => ({
           pullRequest: {
@@ -148,15 +191,15 @@ const MOCK_DATA: UserData = {
               stargazerCount: 5,
               primaryLanguage: { name: "TypeScript", color: "#3178c6" },
               owner: { login: "dev_runner", avatarUrl: "" },
-              languages: { nodes: [{ name: "TypeScript", color: "#3178c6" }] }
-            }
-          }
-        }))
-      ]
+              languages: { nodes: [{ name: "TypeScript", color: "#3178c6" }] },
+            },
+          },
+        })),
+      ],
     },
     pullRequestReviewContributions: {
-      nodes: []
-    }
+      nodes: [],
+    },
   },
   repositories: {
     totalCount: 45,
@@ -178,9 +221,14 @@ const MOCK_DATA: UserData = {
             { size: 5000, node: { name: "Rust", color: "#dea584" } },
             { size: 2000, node: { name: "Python", color: "#3572A5" } },
             { size: 1000, node: { name: "Go", color: "#00ADD8" } },
-          ]
+          ],
         },
-        repositoryTopics: { nodes: [{ topic: { name: "generative-ai" } }, { topic: { name: "art" } }] }
+        repositoryTopics: {
+          nodes: [
+            { topic: { name: "generative-ai" } },
+            { topic: { name: "art" } },
+          ],
+        },
       },
       {
         name: "midjourney-prompt-generator",
@@ -195,13 +243,15 @@ const MOCK_DATA: UserData = {
         primaryLanguage: { name: "TypeScript", color: "#3178c6" },
         languages: {
           edges: [
-             { size: 8000, node: { name: "TypeScript", color: "#3178c6" } }
-          ]
+            { size: 8000, node: { name: "TypeScript", color: "#3178c6" } },
+          ],
         },
-        repositoryTopics: { nodes: [{ topic: { name: "prompt-engineering" } }] }
-      }
-    ]
-  }
+        repositoryTopics: {
+          nodes: [{ topic: { name: "prompt-engineering" } }],
+        },
+      },
+    ],
+  },
 };
 
 // --- QUERIES ---
@@ -410,16 +460,16 @@ query ViewerPreviousYearCalendar($from: DateTime!, $to: DateTime!) {
 
 const mergeContributionCalendars = (
   currentCalendar: ContributionCalendar,
-  previousCalendar: ContributionCalendar | null
+  previousCalendar: ContributionCalendar | null,
 ): ContributionCalendar => {
   if (!previousCalendar) return currentCalendar;
 
   const seenDates = new Set<string>();
-  const mergedWeeks: ContributionCalendar['weeks'] = [];
+  const mergedWeeks: ContributionCalendar["weeks"] = [];
 
-  const pushUniqueWeeks = (weeks: ContributionCalendar['weeks']) => {
-    (weeks || []).forEach(week => {
-      const uniqueDays = (week.contributionDays || []).filter(day => {
+  const pushUniqueWeeks = (weeks: ContributionCalendar["weeks"]) => {
+    (weeks || []).forEach((week) => {
+      const uniqueDays = (week.contributionDays || []).filter((day) => {
         if (!day?.date || seenDates.has(day.date)) return false;
         seenDates.add(day.date);
         return true;
@@ -436,12 +486,12 @@ const mergeContributionCalendars = (
   pushUniqueWeeks(currentCalendar.weeks || []);
 
   const totalContributions = mergedWeeks
-    .flatMap(week => week.contributionDays || [])
+    .flatMap((week) => week.contributionDays || [])
     .reduce((sum, day) => sum + (day.contributionCount || 0), 0);
 
   return {
     totalContributions,
-    weeks: mergedWeeks
+    weeks: mergedWeeks,
   };
 };
 
@@ -449,10 +499,11 @@ const mergeContributionCalendars = (
 
 export const fetchGitHubData = async (
   token: string,
-  username?: string,
-  onProgress?: (message: string) => void
+  username: string | undefined,
+  onProgress: ((message: string) => void) | undefined,
+  t: Translations,
 ): Promise<UserData> => {
-  if (token === 'demo') {
+  if (token === "demo") {
     return new Promise((resolve) => setTimeout(() => resolve(MOCK_DATA), 1500));
   }
 
@@ -466,25 +517,30 @@ export const fetchGitHubData = async (
   const previousYearTo = `${previousYear}-12-31T23:59:59Z`;
 
   // IF no username is provided, we use the VIEWER query.
-  // This is CRITICAL because querying 'viewer' allows access to private stats/repos 
+  // This is CRITICAL because querying 'viewer' allows access to private stats/repos
   // that querying 'user(login: me)' might hide depending on token scope nuance.
-  const isViewerQuery = !username || username.trim() === '';
-  onProgress?.(isViewerQuery ? '正在读取当前登录用户数据...' : `正在读取用户 @${username} 的公开数据...`);
+  const isViewerQuery = !username || username.trim() === "";
+
+  onProgress?.(
+    isViewerQuery
+      ? t.loading.fetchingViewer
+      : t.loading.fetchingUser.replace("{username}", username || ""),
+  );
 
   const query = isViewerQuery ? VIEWER_REPORT_QUERY : ANNUAL_REPORT_QUERY;
   const variables: any = { from, to };
-  
+
   if (!isViewerQuery) {
     variables.login = username;
   }
 
-  onProgress?.('正在请求 GitHub GraphQL 接口...');
+  onProgress?.(t.loading.requestingApi);
 
   const response = await fetch(GITHUB_GRAPHQL_API, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({ query, variables }),
   });
@@ -493,10 +549,10 @@ export const fetchGitHubData = async (
     throw new Error(`GitHub API Error: ${response.statusText}`);
   }
 
-  onProgress?.('接口返回成功，正在解析响应...');
+  onProgress?.(t.loading.apiSuccess);
 
   const json = await response.json();
-  
+
   if (json.errors) {
     throw new Error(json.errors[0].message);
   }
@@ -505,18 +561,22 @@ export const fetchGitHubData = async (
   const userData = isViewerQuery ? json.data.viewer : json.data.user;
 
   if (!userData) {
-    throw new Error(`User ${username || 'authenticated user'} not found or accessible.`);
+    throw new Error(
+      `User ${username || "authenticated user"} not found or accessible.`,
+    );
   }
 
   // Try to extend heatmap with previous-year calendar data.
   // If this fails, keep current-year data without blocking the whole report.
   try {
-    onProgress?.('正在补充上一年热力图数据...');
+    onProgress?.(t.loading.fetchingPrevYear);
 
-    const calendarQuery = isViewerQuery ? VIEWER_PREVIOUS_YEAR_CALENDAR_QUERY : USER_PREVIOUS_YEAR_CALENDAR_QUERY;
+    const calendarQuery = isViewerQuery
+      ? VIEWER_PREVIOUS_YEAR_CALENDAR_QUERY
+      : USER_PREVIOUS_YEAR_CALENDAR_QUERY;
     const calendarVariables: any = {
       from: previousYearFrom,
-      to: previousYearTo
+      to: previousYearTo,
     };
 
     if (!isViewerQuery) {
@@ -524,41 +584,63 @@ export const fetchGitHubData = async (
     }
 
     const calendarResponse = await fetch(GITHUB_GRAPHQL_API, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`,
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ query: calendarQuery, variables: calendarVariables }),
+      body: JSON.stringify({
+        query: calendarQuery,
+        variables: calendarVariables,
+      }),
     });
 
     if (calendarResponse.ok) {
       const calendarJson = await calendarResponse.json();
-      const calendarRoot = isViewerQuery ? calendarJson?.data?.viewer : calendarJson?.data?.user;
-      const previousCalendar = calendarRoot?.contributionsCollection?.contributionCalendar as ContributionCalendar | undefined;
+      const calendarRoot = isViewerQuery
+        ? calendarJson?.data?.viewer
+        : calendarJson?.data?.user;
+      const previousCalendar = calendarRoot?.contributionsCollection
+        ?.contributionCalendar as ContributionCalendar | undefined;
 
-      if (previousCalendar && userData?.contributionsCollection?.contributionCalendar) {
-        userData.contributionsCollection.contributionCalendar = mergeContributionCalendars(
-          userData.contributionsCollection.contributionCalendar,
-          previousCalendar
-        );
-        onProgress?.('上一年热力图数据已合并。');
+      if (
+        previousCalendar &&
+        userData?.contributionsCollection?.contributionCalendar
+      ) {
+        userData.contributionsCollection.contributionCalendar =
+          mergeContributionCalendars(
+            userData.contributionsCollection.contributionCalendar,
+            previousCalendar,
+          );
+        onProgress?.(t.loading.prevYearMerged);
       }
     }
   } catch (calendarErr) {
-    console.warn('Failed to fetch previous-year calendar, fallback to current-year only:', calendarErr);
+    console.warn(
+      "Failed to fetch previous-year calendar, fallback to current-year only:",
+      calendarErr,
+    );
   }
 
-  onProgress?.('正在根据 owner/admin/commit 规则筛选仓库...');
-  const normalized = filterRepositoriesByOwnershipAndCommits(userData as UserData);
-  onProgress?.(`筛选完成：保留 ${normalized.repositories.nodes.length} 个有效仓库。`);
+  onProgress?.(t.loading.filteringRepos);
+  const normalized = filterRepositoriesByOwnershipAndCommits(
+    userData as UserData,
+  );
+  onProgress?.(
+    t.loading.filterComplete.replace(
+      "{count}",
+      String(normalized.repositories.nodes.length),
+    ),
+  );
 
   return normalized;
 };
 
 // --- HELPERS ---
 
-export const processLanguageData = (repositories: RepositoryNode[] | undefined | null): ProcessedLanguage[] => {
+export const processLanguageData = (
+  repositories: RepositoryNode[] | undefined | null,
+): ProcessedLanguage[] => {
   const languageMap = new Map<string, { size: number; color: string }>();
   let totalSize = 0;
 
@@ -566,14 +648,14 @@ export const processLanguageData = (repositories: RepositoryNode[] | undefined |
     return [];
   }
 
-  repositories.forEach(repo => {
+  repositories.forEach((repo) => {
     if (repo.languages && repo.languages.edges) {
-        repo.languages.edges.forEach(edge => {
-            const { name, color } = edge.node;
-            const current = languageMap.get(name) || { size: 0, color };
-            languageMap.set(name, { size: current.size + edge.size, color });
-            totalSize += edge.size;
-        });
+      repo.languages.edges.forEach((edge) => {
+        const { name, color } = edge.node;
+        const current = languageMap.get(name) || { size: 0, color };
+        languageMap.set(name, { size: current.size + edge.size, color });
+        totalSize += edge.size;
+      });
     }
   });
 
@@ -588,12 +670,16 @@ export const processLanguageData = (repositories: RepositoryNode[] | undefined |
     .slice(0, 10);
 };
 
-export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult => {
+export const analyzeUserData = (
+  data: UserData,
+  t: Translations,
+): AnalysisResult => {
   // Defensive checks for core objects
-  const contributionCollection = (data.contributionsCollection || {}) as Partial<UserData['contributionsCollection']>;
+  const contributionCollection = (data.contributionsCollection ||
+    {}) as Partial<UserData["contributionsCollection"]>;
   const repoNodes = data.repositories?.nodes || [];
   const orgNodes = data.organizations?.nodes || [];
-  
+
   // --- Account Stats ---
   const createdAt = data.createdAt ? new Date(data.createdAt) : new Date();
   const accountAgeYears = new Date().getFullYear() - createdAt.getFullYear();
@@ -601,19 +687,20 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
 
   // --- Streak Calculation ---
   const days: ContributionDay[] = [];
-  const calendarWeeks = contributionCollection.contributionCalendar?.weeks || [];
-  
-  calendarWeeks.forEach(week => {
+  const calendarWeeks =
+    contributionCollection.contributionCalendar?.weeks || [];
+
+  calendarWeeks.forEach((week) => {
     if (week.contributionDays) {
-        days.push(...week.contributionDays);
+      days.push(...week.contributionDays);
     }
   });
-  
+
   let currentStreak = 0;
   let maxStreak = 0;
   let tempStreak = 0;
 
-  days.forEach(day => {
+  days.forEach((day) => {
     if (day.contributionCount > 0) {
       tempStreak++;
     } else {
@@ -629,7 +716,7 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
     if (days[i].contributionCount > 0) {
       activeCurrent++;
     } else {
-      if (i === days.length - 1) continue; 
+      if (i === days.length - 1) continue;
       break;
     }
   }
@@ -638,109 +725,160 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
   const hoursMap = new Array(24).fill(0);
   let weekendCommits = 0;
   let totalSampledCommits = 0;
-  
+
   // Use Repositories list for stars to ensure accuracy
   let maxStarsSeen = -1;
   let hottestProjectName = "Unknown";
   let totalDiskUsage = 0;
   let privateRepoCount = 0;
 
-  repoNodes.forEach(repo => {
-    totalDiskUsage += (repo.diskUsage || 0);
+  repoNodes.forEach((repo) => {
+    totalDiskUsage += repo.diskUsage || 0;
     if (repo.isPrivate) privateRepoCount++;
     if ((repo.stargazerCount || 0) > maxStarsSeen) {
-        maxStarsSeen = repo.stargazerCount;
-        hottestProjectName = repo.name;
+      maxStarsSeen = repo.stargazerCount;
+      hottestProjectName = repo.name;
     }
   });
-  
+
   const topReposList = [...repoNodes]
     .sort((a, b) => (b.stargazerCount || 0) - (a.stargazerCount || 0))
     .slice(0, 3);
 
   const totalRepos = data.repositories?.totalCount || repoNodes.length;
-  const avgRepoSize = totalRepos > 0 ? Math.round(totalDiskUsage / totalRepos) : 0;
+  const avgRepoSize =
+    totalRepos > 0 ? Math.round(totalDiskUsage / totalRepos) : 0;
   const privateRepoRatio = totalRepos > 0 ? privateRepoCount / totalRepos : 0;
 
-  const commitRepos = contributionCollection.commitContributionsByRepository || [];
-  const reposWithOwnCommits = commitRepos.filter(repoContrib => {
+  const commitRepos =
+    contributionCollection.commitContributionsByRepository || [];
+  const reposWithOwnCommits = commitRepos.filter((repoContrib) => {
     const nodes = repoContrib.contributions?.nodes || [];
     return nodes.reduce((sum, c) => sum + (c.commitCount || 0), 0) > 0;
   }).length;
 
-  const ownedOrAdminRepoCount = repoNodes.filter(repo => {
-    const isOwner = (repo.owner?.login || '').toLowerCase() === (data.login || '').toLowerCase();
-    const isAdmin = (repo.viewerPermission || '').toUpperCase() === 'ADMIN';
+  const ownedOrAdminRepoCount = repoNodes.filter((repo) => {
+    const isOwner =
+      (repo.owner?.login || "").toLowerCase() ===
+      (data.login || "").toLowerCase();
+    const isAdmin = (repo.viewerPermission || "").toUpperCase() === "ADMIN";
     return isOwner || isAdmin;
   }).length;
 
   const ninetyDaysAgo = new Date();
   ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-  const recentActiveRepoCount = repoNodes.filter(repo => {
+  const recentActiveRepoCount = repoNodes.filter((repo) => {
     if (!repo.pushedAt) return false;
     return new Date(repo.pushedAt).getTime() >= ninetyDaysAgo.getTime();
   }).length;
 
-  const collaborationRepos = repoNodes.filter(repo => {
-    return (repo.owner?.login || '').toLowerCase() !== (data.login || '').toLowerCase();
+  const collaborationRepos = repoNodes.filter((repo) => {
+    return (
+      (repo.owner?.login || "").toLowerCase() !==
+      (data.login || "").toLowerCase()
+    );
   }).length;
 
-  const commitDensity = reposWithOwnCommits > 0
-    ? parseFloat(((contributionCollection.totalCommitContributions || 0) / reposWithOwnCommits).toFixed(1))
-    : 0;
-  const collaborationIndex = totalRepos > 0 ? collaborationRepos / totalRepos : 0;
-  const repoFreshnessRatio = totalRepos > 0 ? recentActiveRepoCount / totalRepos : 0;
+  const commitDensity =
+    reposWithOwnCommits > 0
+      ? parseFloat(
+          (
+            (contributionCollection.totalCommitContributions || 0) /
+            reposWithOwnCommits
+          ).toFixed(1),
+        )
+      : 0;
+  const collaborationIndex =
+    totalRepos > 0 ? collaborationRepos / totalRepos : 0;
+  const repoFreshnessRatio =
+    totalRepos > 0 ? recentActiveRepoCount / totalRepos : 0;
 
   // --- Time Distribution ---
-  const commitContributions = contributionCollection.commitContributionsByRepository || [];
-  commitContributions.forEach(repoContrib => {
+  const commitContributions =
+    contributionCollection.commitContributionsByRepository || [];
+  commitContributions.forEach((repoContrib) => {
     if (repoContrib.contributions && repoContrib.contributions.nodes) {
-        repoContrib.contributions.nodes.forEach(commit => {
-            totalSampledCommits += (commit.commitCount || 1);
-            const date = new Date(commit.occurredAt);
-            const hour = date.getHours();
-            const day = date.getDay();
-            hoursMap[hour] += (commit.commitCount || 1);
-            if (day === 0 || day === 6) weekendCommits += (commit.commitCount || 1);
-        });
+      repoContrib.contributions.nodes.forEach((commit) => {
+        totalSampledCommits += commit.commitCount || 1;
+        const date = new Date(commit.occurredAt);
+        const hour = date.getHours();
+        const day = date.getDay();
+        hoursMap[hour] += commit.commitCount || 1;
+        if (day === 0 || day === 6) weekendCommits += commit.commitCount || 1;
+      });
     }
   });
 
   // Calculate Time Categories
-  const nightOwlCount = hoursMap.slice(0, 6).reduce((a, b) => a + b, 0); 
-  const morningLarkCount = hoursMap.slice(6, 12).reduce((a, b) => a + b, 0); 
-  const afternoonCount = hoursMap.slice(12, 18).reduce((a, b) => a + b, 0); 
-  const eveningCount = hoursMap.slice(18, 24).reduce((a, b) => a + b, 0); 
+  const nightOwlCount = hoursMap.slice(0, 6).reduce((a, b) => a + b, 0);
+  const morningLarkCount = hoursMap.slice(6, 12).reduce((a, b) => a + b, 0);
+  const afternoonCount = hoursMap.slice(12, 18).reduce((a, b) => a + b, 0);
+  const eveningCount = hoursMap.slice(18, 24).reduce((a, b) => a + b, 0);
 
   let timeCategory = t.habits.categories.balanced;
   let timeDescription = t.habits.descriptions.balanced;
 
   const categories = [
-    { id: 'night', count: nightOwlCount, label: t.habits.categories.night, desc: t.habits.descriptions.night },
-    { id: 'morning', count: morningLarkCount, label: t.habits.categories.morning, desc: t.habits.descriptions.morning },
-    { id: 'afternoon', count: afternoonCount, label: t.habits.categories.afternoon, desc: t.habits.descriptions.afternoon },
-    { id: 'evening', count: eveningCount, label: t.habits.categories.evening, desc: t.habits.descriptions.evening }
+    {
+      id: "night",
+      count: nightOwlCount,
+      label: t.habits.categories.night,
+      desc: t.habits.descriptions.night,
+    },
+    {
+      id: "morning",
+      count: morningLarkCount,
+      label: t.habits.categories.morning,
+      desc: t.habits.descriptions.morning,
+    },
+    {
+      id: "afternoon",
+      count: afternoonCount,
+      label: t.habits.categories.afternoon,
+      desc: t.habits.descriptions.afternoon,
+    },
+    {
+      id: "evening",
+      count: eveningCount,
+      label: t.habits.categories.evening,
+      desc: t.habits.descriptions.evening,
+    },
   ];
-  
-  const maxCategory = categories.reduce((prev, current) => (prev.count > current.count) ? prev : current);
 
-  if (totalSampledCommits > 0 && maxCategory.count / totalSampledCommits > 0.4) {
+  const maxCategory = categories.reduce((prev, current) =>
+    prev.count > current.count ? prev : current,
+  );
+
+  if (
+    totalSampledCommits > 0 &&
+    maxCategory.count / totalSampledCommits > 0.4
+  ) {
     timeCategory = maxCategory.label;
     timeDescription = maxCategory.desc;
   }
 
   const topHour = hoursMap.indexOf(Math.max(...hoursMap));
-  const isNightOwl = (nightOwlCount / (totalSampledCommits || 1)) > 0.25; 
-  const isWeekendWarrior = (weekendCommits / (totalSampledCommits || 1)) > 0.35; 
-  const weekendPercentage = totalSampledCommits > 0 ? Math.round((weekendCommits / totalSampledCommits) * 100) : 0;
+  const isNightOwl = nightOwlCount / (totalSampledCommits || 1) > 0.25;
+  const isWeekendWarrior = weekendCommits / (totalSampledCommits || 1) > 0.35;
+  const weekendPercentage =
+    totalSampledCommits > 0
+      ? Math.round((weekendCommits / totalSampledCommits) * 100)
+      : 0;
 
-  const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const daysOfWeek = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
   const dayCounts = new Array(7).fill(0);
-  days.forEach(d => {
+  days.forEach((d) => {
     dayCounts[d.weekday] += d.contributionCount;
   });
   const busiestDayIndex = dayCounts.indexOf(Math.max(...dayCounts));
-
 
   // --- PR & Deep Code Analysis ---
   let totalAdditions = 0;
@@ -749,52 +887,64 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
   let mergedPrCount = 0;
   let totalMergeTimeMs = 0;
   let totalAnalyzedPrs = 0;
-  
-  const prNodes = contributionCollection.pullRequestContributions?.nodes || [];
-  
-  prNodes.forEach(node => {
-     const pr = node.pullRequest;
-     if (!pr) return;
 
-     totalAnalyzedPrs++;
-     totalAdditions += (pr.additions || 0);
-     totalDeletions += (pr.deletions || 0);
-     totalFilesChanged += (pr.changedFiles || 0);
-     
-     if (pr.state === 'MERGED' && pr.mergedAt) {
-       mergedPrCount++;
-       const created = new Date(pr.createdAt).getTime();
-       const merged = new Date(pr.mergedAt).getTime();
-       totalMergeTimeMs += (merged - created);
-     }
+  const prNodes = contributionCollection.pullRequestContributions?.nodes || [];
+
+  prNodes.forEach((node) => {
+    const pr = node.pullRequest;
+    if (!pr) return;
+
+    totalAnalyzedPrs++;
+    totalAdditions += pr.additions || 0;
+    totalDeletions += pr.deletions || 0;
+    totalFilesChanged += pr.changedFiles || 0;
+
+    if (pr.state === "MERGED" && pr.mergedAt) {
+      mergedPrCount++;
+      const created = new Date(pr.createdAt).getTime();
+      const merged = new Date(pr.mergedAt).getTime();
+      totalMergeTimeMs += merged - created;
+    }
   });
 
-  const refactorRatio = totalAdditions > 0 ? totalDeletions / totalAdditions : 0;
-  const avgPrSize = totalAnalyzedPrs > 0 ? Math.round((totalAdditions + totalDeletions) / totalAnalyzedPrs) : 0;
-  const avgPrFiles = totalAnalyzedPrs > 0 ? parseFloat((totalFilesChanged / totalAnalyzedPrs).toFixed(1)) : 0;
-  const prMergeRate = totalAnalyzedPrs > 0 ? Math.round((mergedPrCount / totalAnalyzedPrs) * 100) : 0;
-  const avgMergeTimeHours = mergedPrCount > 0 ? Math.round((totalMergeTimeMs / mergedPrCount) / (1000 * 60 * 60)) : 0;
-
+  const refactorRatio =
+    totalAdditions > 0 ? totalDeletions / totalAdditions : 0;
+  const avgPrSize =
+    totalAnalyzedPrs > 0
+      ? Math.round((totalAdditions + totalDeletions) / totalAnalyzedPrs)
+      : 0;
+  const avgPrFiles =
+    totalAnalyzedPrs > 0
+      ? parseFloat((totalFilesChanged / totalAnalyzedPrs).toFixed(1))
+      : 0;
+  const prMergeRate =
+    totalAnalyzedPrs > 0
+      ? Math.round((mergedPrCount / totalAnalyzedPrs) * 100)
+      : 0;
+  const avgMergeTimeHours =
+    mergedPrCount > 0
+      ? Math.round(totalMergeTimeMs / mergedPrCount / (1000 * 60 * 60))
+      : 0;
 
   // --- Influence & Topics ---
   let totalStars = 0;
   let totalForks = 0;
   const allTopics = new Map<string, number>();
 
-  repoNodes.forEach(repo => {
-    totalStars += (repo.stargazerCount || 0);
-    totalForks += (repo.forkCount || 0);
+  repoNodes.forEach((repo) => {
+    totalStars += repo.stargazerCount || 0;
+    totalForks += repo.forkCount || 0;
     if (repo.repositoryTopics && repo.repositoryTopics.nodes) {
-        repo.repositoryTopics.nodes.forEach(t => {
-            if (t.topic && t.topic.name) {
-                allTopics.set(t.topic.name, (allTopics.get(t.topic.name) || 0) + 1);
-            }
-        });
+      repo.repositoryTopics.nodes.forEach((t) => {
+        if (t.topic && t.topic.name) {
+          allTopics.set(t.topic.name, (allTopics.get(t.topic.name) || 0) + 1);
+        }
+      });
     }
   });
 
   const topTopics: TopicStat[] = Array.from(allTopics.entries())
-    .sort((a,b) => b[1] - a[1])
+    .sort((a, b) => b[1] - a[1])
     .slice(0, 15) // Increased limit for cloud
     .map(([name, count]) => ({ name, count }));
 
@@ -802,21 +952,27 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
   if (resilientTopTopics.length === 0) {
     const fallbackMap = new Map<string, number>();
 
-    repoNodes.forEach(repo => {
+    repoNodes.forEach((repo) => {
       const lang = repo.primaryLanguage?.name;
       if (lang) {
-        fallbackMap.set(lang.toLowerCase(), (fallbackMap.get(lang.toLowerCase()) || 0) + 2);
+        fallbackMap.set(
+          lang.toLowerCase(),
+          (fallbackMap.get(lang.toLowerCase()) || 0) + 2,
+        );
       }
 
-      (repo.languages?.edges || []).forEach(edge => {
+      (repo.languages?.edges || []).forEach((edge) => {
         const name = edge.node?.name;
         if (name) {
-          fallbackMap.set(name.toLowerCase(), (fallbackMap.get(name.toLowerCase()) || 0) + 1);
+          fallbackMap.set(
+            name.toLowerCase(),
+            (fallbackMap.get(name.toLowerCase()) || 0) + 1,
+          );
         }
       });
 
-      const repoName = (repo.name || '').toLowerCase();
-      repoName.split(/[-_.\s]+/).forEach(token => {
+      const repoName = (repo.name || "").toLowerCase();
+      repoName.split(/[-_.\s]+/).forEach((token) => {
         if (token.length >= 3) {
           fallbackMap.set(token, (fallbackMap.get(token) || 0) + 1);
         }
@@ -833,16 +989,16 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
   let openSourcePRs = 0;
   let orgPRs = 0;
   let personalPRs = 0;
-  
+
   let impactRepo = null;
   let maxImpactStars = -1;
 
-  const orgCounts = new Map<string, { count: number, avatarUrl: string }>();
+  const orgCounts = new Map<string, { count: number; avatarUrl: string }>();
 
-  prNodes.forEach(node => {
+  prNodes.forEach((node) => {
     const pr = node.pullRequest;
     if (!pr || !pr.repository || !pr.repository.owner) return;
-    
+
     const repo = pr.repository;
     const ownerLogin = repo.owner.login;
     const isOwnerMe = ownerLogin === data.login;
@@ -854,7 +1010,7 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
       impactRepo = {
         name: repo.name,
         owner: ownerLogin,
-        stars: repo.stargazerCount
+        stars: repo.stargazerCount,
       };
     }
 
@@ -862,29 +1018,39 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
       personalPRs++;
     } else {
       if (!isPrivate) openSourcePRs++;
-      const current = orgCounts.get(ownerLogin) || { count: 0, avatarUrl: repo.owner.avatarUrl || '' }; 
-      orgCounts.set(ownerLogin, { count: current.count + 1, avatarUrl: repo.owner.avatarUrl || '' });
+      const current = orgCounts.get(ownerLogin) || {
+        count: 0,
+        avatarUrl: repo.owner.avatarUrl || "",
+      };
+      orgCounts.set(ownerLogin, {
+        count: current.count + 1,
+        avatarUrl: repo.owner.avatarUrl || "",
+      });
     }
   });
-  
-  orgPRs = openSourcePRs; 
+
+  orgPRs = openSourcePRs;
 
   // Determine Top Organization
   let topOrganization = null;
   let maxOrgCount = 0;
-  
+
   orgCounts.forEach((val, key) => {
     if (val.count > maxOrgCount) {
       maxOrgCount = val.count;
-      topOrganization = { name: key, count: val.count, avatarUrl: val.avatarUrl };
+      topOrganization = {
+        name: key,
+        count: val.count,
+        avatarUrl: val.avatarUrl,
+      };
     }
   });
 
   if (!topOrganization && orgNodes.length > 0) {
-    topOrganization = { 
-      name: orgNodes[0].name || orgNodes[0].login, 
-      count: 0, 
-      avatarUrl: orgNodes[0].avatarUrl 
+    topOrganization = {
+      name: orgNodes[0].name || orgNodes[0].login,
+      count: 0,
+      avatarUrl: orgNodes[0].avatarUrl,
     };
   }
 
@@ -893,7 +1059,7 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
     commits: contributionCollection.totalCommitContributions || 0,
     issues: contributionCollection.totalIssueContributions || 0,
     prs: contributionCollection.totalPullRequestContributions || 0,
-    reviews: contributionCollection.totalPullRequestReviewContributions || 0
+    reviews: contributionCollection.totalPullRequestReviewContributions || 0,
   };
 
   return {
@@ -910,7 +1076,7 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
       night: nightOwlCount,
       morning: morningLarkCount,
       afternoon: afternoonCount,
-      evening: eveningCount
+      evening: eveningCount,
     },
     isNightOwl,
     isWeekendWarrior,
@@ -940,6 +1106,6 @@ export const analyzeUserData = (data: UserData, t: Translations): AnalysisResult
     impactRepo,
     topOrganization,
     topTopics: resilientTopTopics,
-    topReposList
+    topReposList,
   };
 };
