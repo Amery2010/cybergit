@@ -145,13 +145,18 @@ export default function App() {
       }
 
       const data = rawData as UserData;
+      // Exclude forked repositories from calculations
+      const filteredData = {
+        ...data,
+        repositories: data.repositories ? { ...data.repositories, nodes: data.repositories.nodes.filter((repo) => !repo.isFork) } : undefined,
+      };
 
       // Calculate derived data
-      const processedLangs = processLanguageData(data.repositories?.nodes);
-      const analysisResult = analyzeUserData(data, t);
+      const processedLangs = processLanguageData(filteredData.repositories?.nodes);
+      const analysisResult = analyzeUserData(filteredData, t);
       appendLoadingLog("统计分析完成，正在构建报告...");
 
-      setUserData(data);
+      setUserData(filteredData);
       setLanguages(processedLangs);
       setAnalysis(analysisResult);
 
@@ -209,11 +214,16 @@ export default function App() {
         try {
           const { userData: cachedUserData, aiPersona: cachedAiPersona } =
             JSON.parse(cached);
+          // Exclude forked repositories from calculations
+          const filteredCachedData = {
+            ...cachedUserData,
+            repositories: cachedUserData.repositories ? { ...cachedUserData.repositories, nodes: cachedUserData.repositories.nodes.filter((repo) => !repo.isFork) } : undefined,
+          };
           if (cachedUserData) {
-            setUserData(cachedUserData);
             setLanguages(
-              processLanguageData(cachedUserData.repositories?.nodes),
+              processLanguageData(filteredCachedData.repositories?.nodes),
             );
+            setUserData(filteredCachedData);
             if (cachedAiPersona) {
               setAiPersona(cachedAiPersona);
             }
@@ -281,11 +291,17 @@ export default function App() {
       appendLoadingLog("GitHub 数据拉取完成。");
 
       // Calculate derived data immediately for AI context
-      const processedLangs = processLanguageData(data.repositories?.nodes);
-      const analysisResult = analyzeUserData(data, t);
+      // Exclude forked repositories from calculations
+      const filteredData = {
+        ...data,
+        repositories: data.repositories ? { ...data.repositories, nodes: data.repositories.nodes.filter((repo) => !repo.isFork) } : undefined,
+      };
+
+      const processedLangs = processLanguageData(filteredData.repositories?.nodes);
+      const analysisResult = analyzeUserData(filteredData, t);
       appendLoadingLog("基础统计分析完成。");
 
-      setUserData(data);
+      setUserData(filteredData);
       setLanguages(processedLangs);
       setAnalysis(analysisResult);
 
